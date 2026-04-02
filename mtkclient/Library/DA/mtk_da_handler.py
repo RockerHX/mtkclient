@@ -16,8 +16,11 @@ from mtkclient.Library.Filesystem.mtkdafs import MtkDaFS
 
 try:
     from fuse import FUSE
-except ImportError:
+except (ImportError, OSError) as exc:
     FUSE = None
+    FUSE_ERROR = str(exc)
+else:
+    FUSE_ERROR = None
 
 
 class efuse_runtime_def:
@@ -1313,6 +1316,13 @@ class DaHandler(metaclass=LogBase):
                 fs = FUSE(MtkDaFS(self, rw=args.rw), mountpoint=args.mountpoint, foreground=True, allow_other=True,
                           nothreads=True)
                 _ = fs
+            else:
+                errmsg = "FUSE backend unavailable"
+                if FUSE_ERROR:
+                    errmsg += f": {FUSE_ERROR}"
+                if sys.platform.startswith('darwin'):
+                    errmsg += ". Install macFUSE to use `mtk.py fs` on macOS."
+                self.error(errmsg)
         elif cmd == "footer":
             filename = args.filename
             self.da_footer(filename=filename)
@@ -1600,4 +1610,3 @@ class DaHandler(metaclass=LogBase):
             elif subcmd == "vbmeta":
                 vbmode = int(args.vbmode)
                 self.da_vbmeta(vbmode=vbmode)
-

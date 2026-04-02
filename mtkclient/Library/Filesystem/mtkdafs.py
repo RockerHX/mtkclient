@@ -78,9 +78,7 @@ try:
                 self.files[path]['st_mode'] &= ~0o222
             return self.files[path]
 
-except ImportError:
-    print('fuse library not installed')
-
+except (ImportError, OSError):
     class MtkDaFS():
         def __init__(self, da_handler, rw=False):
             pass
