@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'main_gui.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.1
+## Created by: Qt User Interface Compiler version 6.11.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -16,8 +16,8 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QIcon, QImage, QKeySequence, QLinearGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
-from PySide6.QtWidgets import (QAbstractScrollArea, QApplication, QCheckBox, QGridLayout,
-    QHBoxLayout, QHeaderView, QLabel, QLayout,
+from PySide6.QtWidgets import (QAbstractScrollArea, QApplication, QCheckBox, QFrame,
+    QGridLayout, QHBoxLayout, QHeaderView, QLabel,
     QMainWindow, QMenu, QMenuBar, QPlainTextEdit,
     QProgressBar, QPushButton, QScrollArea, QSizePolicy,
     QSpacerItem, QTabWidget, QTableWidget, QTableWidgetItem,
@@ -31,13 +31,13 @@ class Ui_MainWindow(object):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
         MainWindow.setWindowModality(Qt.WindowModality.NonModal)
-        MainWindow.resize(1000, 600)
+        MainWindow.resize(1060, 700)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.MinimumExpanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(MainWindow.sizePolicy().hasHeightForWidth())
         MainWindow.setSizePolicy(sizePolicy)
-        MainWindow.setMinimumSize(QSize(1000, 600))
+        MainWindow.setMinimumSize(QSize(1024, 680))
         MainWindow.setAcceptDrops(False)
         MainWindow.setAutoFillBackground(False)
         self.actionRead_partition_s = QAction(MainWindow)
@@ -87,153 +87,243 @@ class Ui_MainWindow(object):
         self.topPanel = QWidget(self.splitter)
         self.topPanel.setObjectName(u"topPanel")
         self.topLayout = QVBoxLayout(self.topPanel)
-        self.topLayout.setSpacing(0)
+        self.topLayout.setSpacing(12)
         self.topLayout.setObjectName(u"topLayout")
-        self.topLayout.setContentsMargins(0, 0, 0, 0)
+        self.topLayout.setContentsMargins(18, 16, 18, 6)
         self.horizontalLayout_11 = QHBoxLayout()
+        self.horizontalLayout_11.setSpacing(12)
         self.horizontalLayout_11.setObjectName(u"horizontalLayout_11")
-        self.verticalLayout = QVBoxLayout()
-        self.verticalLayout.setObjectName(u"verticalLayout")
-        self.verticalLayout.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
-        self.horizontalLayout = QHBoxLayout()
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.horizontalLayout.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
-        self.horizontalLayout.setContentsMargins(-1, -1, -1, 0)
-        self.logoPic = QLabel(self.topPanel)
-        self.logoPic.setObjectName(u"logoPic")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.brandCard = QFrame(self.topPanel)
+        self.brandCard.setObjectName(u"brandCard")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         sizePolicy1.setHorizontalStretch(0)
         sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.logoPic.sizePolicy().hasHeightForWidth())
-        self.logoPic.setSizePolicy(sizePolicy1)
-        self.logoPic.setMinimumSize(QSize(80, 80))
-        self.logoPic.setMaximumSize(QSize(80, 80))
+        sizePolicy1.setHeightForWidth(self.brandCard.sizePolicy().hasHeightForWidth())
+        self.brandCard.setSizePolicy(sizePolicy1)
+        self.brandCard.setFrameShape(QFrame.Shape.StyledPanel)
+        self.brandCard.setFrameShadow(QFrame.Shadow.Raised)
+        self.brandCardLayout = QVBoxLayout(self.brandCard)
+        self.brandCardLayout.setSpacing(12)
+        self.brandCardLayout.setObjectName(u"brandCardLayout")
+        self.brandCardLayout.setContentsMargins(18, 18, 18, 18)
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setSpacing(14)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.logoPic = QLabel(self.brandCard)
+        self.logoPic.setObjectName(u"logoPic")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.logoPic.sizePolicy().hasHeightForWidth())
+        self.logoPic.setSizePolicy(sizePolicy2)
+        self.logoPic.setMinimumSize(QSize(64, 64))
+        self.logoPic.setMaximumSize(QSize(64, 64))
         self.logoPic.setPixmap(QPixmap(u"images/logo_256.png"))
         self.logoPic.setScaledContents(True)
         self.logoPic.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.horizontalLayout.addWidget(self.logoPic)
 
-        self.copyrightInfo = QLabel(self.topPanel)
+        self.brandHeadingLayout = QVBoxLayout()
+        self.brandHeadingLayout.setSpacing(4)
+        self.brandHeadingLayout.setObjectName(u"brandHeadingLayout")
+        self.appTitleLabel = QLabel(self.brandCard)
+        self.appTitleLabel.setObjectName(u"appTitleLabel")
+
+        self.brandHeadingLayout.addWidget(self.appTitleLabel)
+
+        self.appSubtitleLabel = QLabel(self.brandCard)
+        self.appSubtitleLabel.setObjectName(u"appSubtitleLabel")
+        self.appSubtitleLabel.setWordWrap(True)
+
+        self.brandHeadingLayout.addWidget(self.appSubtitleLabel)
+
+
+        self.horizontalLayout.addLayout(self.brandHeadingLayout)
+
+
+        self.brandCardLayout.addLayout(self.horizontalLayout)
+
+        self.brandSummaryLabel = QLabel(self.brandCard)
+        self.brandSummaryLabel.setObjectName(u"brandSummaryLabel")
+        self.brandSummaryLabel.setWordWrap(True)
+
+        self.brandCardLayout.addWidget(self.brandSummaryLabel)
+
+        self.copyrightInfo = QLabel(self.brandCard)
         self.copyrightInfo.setObjectName(u"copyrightInfo")
-        sizePolicy1.setHeightForWidth(self.copyrightInfo.sizePolicy().hasHeightForWidth())
-        self.copyrightInfo.setSizePolicy(sizePolicy1)
+        self.copyrightInfo.setWordWrap(True)
 
-        self.horizontalLayout.addWidget(self.copyrightInfo)
-
-
-        self.verticalLayout.addLayout(self.horizontalLayout)
+        self.brandCardLayout.addWidget(self.copyrightInfo)
 
 
-        self.horizontalLayout_11.addLayout(self.verticalLayout)
+        self.horizontalLayout_11.addWidget(self.brandCard)
 
+        self.statusCard = QFrame(self.topPanel)
+        self.statusCard.setObjectName(u"statusCard")
+        sizePolicy1.setHeightForWidth(self.statusCard.sizePolicy().hasHeightForWidth())
+        self.statusCard.setSizePolicy(sizePolicy1)
+        self.statusCard.setFrameShape(QFrame.Shape.StyledPanel)
+        self.statusCard.setFrameShadow(QFrame.Shadow.Raised)
+        self.statusCardLayout = QVBoxLayout(self.statusCard)
+        self.statusCardLayout.setSpacing(12)
+        self.statusCardLayout.setObjectName(u"statusCardLayout")
+        self.statusCardLayout.setContentsMargins(18, 18, 18, 18)
+        self.statusHeaderLayout = QHBoxLayout()
+        self.statusHeaderLayout.setSpacing(16)
+        self.statusHeaderLayout.setObjectName(u"statusHeaderLayout")
         self.verticalLayout_7 = QVBoxLayout()
+        self.verticalLayout_7.setSpacing(8)
         self.verticalLayout_7.setObjectName(u"verticalLayout_7")
-        self.phoneInfoTextbox = QLabel(self.topPanel)
+        self.statusSectionLabel = QLabel(self.statusCard)
+        self.statusSectionLabel.setObjectName(u"statusSectionLabel")
+
+        self.verticalLayout_7.addWidget(self.statusSectionLabel)
+
+        self.connectionModeLabel = QLabel(self.statusCard)
+        self.connectionModeLabel.setObjectName(u"connectionModeLabel")
+        sizePolicy2.setHeightForWidth(self.connectionModeLabel.sizePolicy().hasHeightForWidth())
+        self.connectionModeLabel.setSizePolicy(sizePolicy2)
+        self.connectionModeLabel.setMinimumSize(QSize(0, 30))
+        self.connectionModeLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.verticalLayout_7.addWidget(self.connectionModeLabel)
+
+        self.phoneInfoTextbox = QLabel(self.statusCard)
         self.phoneInfoTextbox.setObjectName(u"phoneInfoTextbox")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
-        sizePolicy2.setHeightForWidth(self.phoneInfoTextbox.sizePolicy().hasHeightForWidth())
-        self.phoneInfoTextbox.setSizePolicy(sizePolicy2)
-        self.phoneInfoTextbox.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTop|Qt.AlignmentFlag.AlignTrailing)
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.phoneInfoTextbox.sizePolicy().hasHeightForWidth())
+        self.phoneInfoTextbox.setSizePolicy(sizePolicy3)
+        self.phoneInfoTextbox.setMinimumSize(QSize(0, 38))
+        self.phoneInfoTextbox.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.phoneInfoTextbox.setWordWrap(True)
 
         self.verticalLayout_7.addWidget(self.phoneInfoTextbox)
 
-        self.phoneDebugInfoTextbox = QLabel(self.topPanel)
+        self.phoneDebugInfoTextbox = QLabel(self.statusCard)
         self.phoneDebugInfoTextbox.setObjectName(u"phoneDebugInfoTextbox")
-        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-        sizePolicy3.setHorizontalStretch(0)
-        sizePolicy3.setVerticalStretch(0)
-        sizePolicy3.setHeightForWidth(self.phoneDebugInfoTextbox.sizePolicy().hasHeightForWidth())
-        self.phoneDebugInfoTextbox.setSizePolicy(sizePolicy3)
-        self.phoneDebugInfoTextbox.setMinimumSize(QSize(0, 80))
-        self.phoneDebugInfoTextbox.setMaximumSize(QSize(16777215, 80))
-        self.phoneDebugInfoTextbox.setStyleSheet(u"color:#888;")
+        sizePolicy1.setHeightForWidth(self.phoneDebugInfoTextbox.sizePolicy().hasHeightForWidth())
+        self.phoneDebugInfoTextbox.setSizePolicy(sizePolicy1)
+        self.phoneDebugInfoTextbox.setMinimumSize(QSize(0, 44))
+        self.phoneDebugInfoTextbox.setMaximumSize(QSize(16777215, 84))
+        self.phoneDebugInfoTextbox.setStyleSheet(u"color:#8b93a7;")
         self.phoneDebugInfoTextbox.setTextFormat(Qt.TextFormat.PlainText)
-        self.phoneDebugInfoTextbox.setAlignment(Qt.AlignmentFlag.AlignBottom|Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing)
+        self.phoneDebugInfoTextbox.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.phoneDebugInfoTextbox.setWordWrap(True)
 
         self.verticalLayout_7.addWidget(self.phoneDebugInfoTextbox)
 
-        self.horizontalLayout_7 = QHBoxLayout()
-        self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
-        self.horizontalSpacer_15 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.horizontalLayout_7.addItem(self.horizontalSpacer_15)
+        self.statusHeaderLayout.addLayout(self.verticalLayout_7)
 
-        self.consettings2btn = QPushButton(self.topPanel)
-        self.consettings2btn.setObjectName(u"consettings2btn")
-
-        self.horizontalLayout_7.addWidget(self.consettings2btn)
-
-        self.consettingsbtn = QPushButton(self.topPanel)
-        self.consettingsbtn.setObjectName(u"consettingsbtn")
-        sizePolicy1.setHeightForWidth(self.consettingsbtn.sizePolicy().hasHeightForWidth())
-        self.consettingsbtn.setSizePolicy(sizePolicy1)
-        self.consettingsbtn.setMaximumSize(QSize(140, 16777215))
-
-        self.horizontalLayout_7.addWidget(self.consettingsbtn)
-
-
-        self.verticalLayout_7.addLayout(self.horizontalLayout_7)
-
-        self.horizontalLayout_2 = QHBoxLayout()
-        self.horizontalLayout_2.setSpacing(0)
-        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
-        self.horizontalLayout_2.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
-        self.horizontalLayout_2.setContentsMargins(-1, 0, -1, -1)
-        self.horizontalSpacer_8 = QSpacerItem(20, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_2.addItem(self.horizontalSpacer_8)
-
-        self.iotcheck = QCheckBox(self.topPanel)
-        self.iotcheck.setObjectName(u"iotcheck")
-
-        self.horizontalLayout_2.addWidget(self.iotcheck)
-
-        self.serialportbtn = QPushButton(self.topPanel)
-        self.serialportbtn.setObjectName(u"serialportbtn")
-
-        self.horizontalLayout_2.addWidget(self.serialportbtn)
-
-
-        self.verticalLayout_7.addLayout(self.horizontalLayout_2)
-
-
-        self.horizontalLayout_11.addLayout(self.verticalLayout_7)
-
-        self.horizontalSpacer = QSpacerItem(5, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_11.addItem(self.horizontalSpacer)
-
-        self.widget_3 = QWidget(self.topPanel)
+        self.devicePreviewCard = QFrame(self.statusCard)
+        self.devicePreviewCard.setObjectName(u"devicePreviewCard")
+        self.devicePreviewCard.setFrameShape(QFrame.Shape.StyledPanel)
+        self.devicePreviewCard.setFrameShadow(QFrame.Shadow.Raised)
+        self.devicePreviewLayout = QVBoxLayout(self.devicePreviewCard)
+        self.devicePreviewLayout.setObjectName(u"devicePreviewLayout")
+        self.devicePreviewLayout.setContentsMargins(12, 12, 12, 12)
+        self.widget_3 = QWidget(self.devicePreviewCard)
         self.widget_3.setObjectName(u"widget_3")
-        sizePolicy1.setHeightForWidth(self.widget_3.sizePolicy().hasHeightForWidth())
-        self.widget_3.setSizePolicy(sizePolicy1)
-        self.widget_3.setMinimumSize(QSize(90, 80))
+        sizePolicy2.setHeightForWidth(self.widget_3.sizePolicy().hasHeightForWidth())
+        self.widget_3.setSizePolicy(sizePolicy2)
+        self.widget_3.setMinimumSize(QSize(104, 104))
+        self.widget_3.setMaximumSize(QSize(104, 104))
         self.pic = QLabel(self.widget_3)
         self.pic.setObjectName(u"pic")
-        self.pic.setGeometry(QRect(0, 0, 90, 80))
-        sizePolicy1.setHeightForWidth(self.pic.sizePolicy().hasHeightForWidth())
-        self.pic.setSizePolicy(sizePolicy1)
-        self.pic.setMinimumSize(QSize(90, 80))
-        self.pic.setMaximumSize(QSize(90, 80))
+        self.pic.setGeometry(QRect(0, 0, 104, 104))
+        sizePolicy2.setHeightForWidth(self.pic.sizePolicy().hasHeightForWidth())
+        self.pic.setSizePolicy(sizePolicy2)
+        self.pic.setMinimumSize(QSize(104, 104))
+        self.pic.setMaximumSize(QSize(104, 104))
         self.pic.setPixmap(QPixmap(u"images/phone_notfound.png"))
         self.pic.setScaledContents(True)
         self.pic.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.pic.setWordWrap(False)
         self.spinner_pic = QLabel(self.widget_3)
         self.spinner_pic.setObjectName(u"spinner_pic")
-        self.spinner_pic.setGeometry(QRect(20, 14, 51, 51))
-        sizePolicy1.setHeightForWidth(self.spinner_pic.sizePolicy().hasHeightForWidth())
-        self.spinner_pic.setSizePolicy(sizePolicy1)
+        self.spinner_pic.setGeometry(QRect(24, 24, 56, 56))
+        sizePolicy2.setHeightForWidth(self.spinner_pic.sizePolicy().hasHeightForWidth())
+        self.spinner_pic.setSizePolicy(sizePolicy2)
         self.spinner_pic.setPixmap(QPixmap(u"images/phone_loading.png"))
         self.spinner_pic.setScaledContents(True)
         self.spinner_pic.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.horizontalLayout_11.addWidget(self.widget_3)
+        self.devicePreviewLayout.addWidget(self.widget_3)
 
+
+        self.statusHeaderLayout.addWidget(self.devicePreviewCard)
+
+        self.statusHeaderLayout.setStretch(0, 7)
+        self.statusHeaderLayout.setStretch(1, 2)
+
+        self.statusCardLayout.addLayout(self.statusHeaderLayout)
+
+        self.statusDivider = QFrame(self.statusCard)
+        self.statusDivider.setObjectName(u"statusDivider")
+        self.statusDivider.setFrameShape(QFrame.Shape.HLine)
+        self.statusDivider.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.statusCardLayout.addWidget(self.statusDivider)
+
+        self.setupSectionLabel = QLabel(self.statusCard)
+        self.setupSectionLabel.setObjectName(u"setupSectionLabel")
+
+        self.statusCardLayout.addWidget(self.setupSectionLabel)
+
+        self.connectionConfigLabel = QLabel(self.statusCard)
+        self.connectionConfigLabel.setObjectName(u"connectionConfigLabel")
+        self.connectionConfigLabel.setWordWrap(True)
+
+        self.statusCardLayout.addWidget(self.connectionConfigLabel)
+
+        self.horizontalLayout_7 = QHBoxLayout()
+        self.horizontalLayout_7.setSpacing(8)
+        self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
+        self.consettings2btn = QPushButton(self.statusCard)
+        self.consettings2btn.setObjectName(u"consettings2btn")
+
+        self.horizontalLayout_7.addWidget(self.consettings2btn)
+
+        self.consettingsbtn = QPushButton(self.statusCard)
+        self.consettingsbtn.setObjectName(u"consettingsbtn")
+
+        self.horizontalLayout_7.addWidget(self.consettingsbtn)
+
+        self.serialportbtn = QPushButton(self.statusCard)
+        self.serialportbtn.setObjectName(u"serialportbtn")
+
+        self.horizontalLayout_7.addWidget(self.serialportbtn)
+
+        self.horizontalSpacer = QSpacerItem(20, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_7.addItem(self.horizontalSpacer)
+
+
+        self.statusCardLayout.addLayout(self.horizontalLayout_7)
+
+        self.horizontalLayout_2 = QHBoxLayout()
+        self.horizontalLayout_2.setSpacing(10)
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.iotcheck = QCheckBox(self.statusCard)
+        self.iotcheck.setObjectName(u"iotcheck")
+
+        self.horizontalLayout_2.addWidget(self.iotcheck)
+
+        self.horizontalSpacer_8 = QSpacerItem(20, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_2.addItem(self.horizontalSpacer_8)
+
+
+        self.statusCardLayout.addLayout(self.horizontalLayout_2)
+
+
+        self.horizontalLayout_11.addWidget(self.statusCard)
+
+        self.horizontalLayout_11.setStretch(0, 5)
+        self.horizontalLayout_11.setStretch(1, 7)
 
         self.topLayout.addLayout(self.horizontalLayout_11)
 
@@ -270,8 +360,11 @@ class Ui_MainWindow(object):
 
         self.readDumpGPTCheckbox = QCheckBox(self.readtab)
         self.readDumpGPTCheckbox.setObjectName(u"readDumpGPTCheckbox")
-        sizePolicy2.setHeightForWidth(self.readDumpGPTCheckbox.sizePolicy().hasHeightForWidth())
-        self.readDumpGPTCheckbox.setSizePolicy(sizePolicy2)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.readDumpGPTCheckbox.sizePolicy().hasHeightForWidth())
+        self.readDumpGPTCheckbox.setSizePolicy(sizePolicy4)
 
         self.horizontalLayout_6.addWidget(self.readDumpGPTCheckbox)
 
@@ -298,11 +391,11 @@ class Ui_MainWindow(object):
 
         self.readpartitionList = QScrollArea(self.readtab)
         self.readpartitionList.setObjectName(u"readpartitionList")
-        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy4.setHorizontalStretch(0)
-        sizePolicy4.setVerticalStretch(0)
-        sizePolicy4.setHeightForWidth(self.readpartitionList.sizePolicy().hasHeightForWidth())
-        self.readpartitionList.setSizePolicy(sizePolicy4)
+        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy5.setHorizontalStretch(0)
+        sizePolicy5.setVerticalStretch(0)
+        sizePolicy5.setHeightForWidth(self.readpartitionList.sizePolicy().hasHeightForWidth())
+        self.readpartitionList.setSizePolicy(sizePolicy5)
         self.readpartitionList.setMinimumSize(QSize(0, 0))
         self.readpartitionList.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.readpartitionList.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
@@ -329,11 +422,11 @@ class Ui_MainWindow(object):
         self.horizontalLayout_8.setObjectName(u"horizontalLayout_8")
         self.writetitle = QLabel(self.writetab)
         self.writetitle.setObjectName(u"writetitle")
-        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        sizePolicy5.setHorizontalStretch(0)
-        sizePolicy5.setVerticalStretch(0)
-        sizePolicy5.setHeightForWidth(self.writetitle.sizePolicy().hasHeightForWidth())
-        self.writetitle.setSizePolicy(sizePolicy5)
+        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy6.setHorizontalStretch(0)
+        sizePolicy6.setVerticalStretch(0)
+        sizePolicy6.setHeightForWidth(self.writetitle.sizePolicy().hasHeightForWidth())
+        self.writetitle.setSizePolicy(sizePolicy6)
         self.writetitle.setMinimumSize(QSize(0, 20))
         self.writetitle.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
@@ -362,11 +455,11 @@ class Ui_MainWindow(object):
 
         self.writepartitionList = QScrollArea(self.writetab)
         self.writepartitionList.setObjectName(u"writepartitionList")
-        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Expanding)
-        sizePolicy6.setHorizontalStretch(0)
-        sizePolicy6.setVerticalStretch(0)
-        sizePolicy6.setHeightForWidth(self.writepartitionList.sizePolicy().hasHeightForWidth())
-        self.writepartitionList.setSizePolicy(sizePolicy6)
+        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Expanding)
+        sizePolicy7.setHorizontalStretch(0)
+        sizePolicy7.setVerticalStretch(0)
+        sizePolicy7.setHeightForWidth(self.writepartitionList.sizePolicy().hasHeightForWidth())
+        self.writepartitionList.setSizePolicy(sizePolicy7)
         self.writepartitionList.setMinimumSize(QSize(0, 280))
         self.writepartitionList.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.writepartitionList.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
@@ -393,8 +486,8 @@ class Ui_MainWindow(object):
         self.horizontalLayout_9.setObjectName(u"horizontalLayout_9")
         self.erasetitle = QLabel(self.erasetab)
         self.erasetitle.setObjectName(u"erasetitle")
-        sizePolicy5.setHeightForWidth(self.erasetitle.sizePolicy().hasHeightForWidth())
-        self.erasetitle.setSizePolicy(sizePolicy5)
+        sizePolicy6.setHeightForWidth(self.erasetitle.sizePolicy().hasHeightForWidth())
+        self.erasetitle.setSizePolicy(sizePolicy6)
         self.erasetitle.setMinimumSize(QSize(0, 20))
         self.erasetitle.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
@@ -423,8 +516,8 @@ class Ui_MainWindow(object):
 
         self.erasepartitionList = QScrollArea(self.erasetab)
         self.erasepartitionList.setObjectName(u"erasepartitionList")
-        sizePolicy6.setHeightForWidth(self.erasepartitionList.sizePolicy().hasHeightForWidth())
-        self.erasepartitionList.setSizePolicy(sizePolicy6)
+        sizePolicy7.setHeightForWidth(self.erasepartitionList.sizePolicy().hasHeightForWidth())
+        self.erasepartitionList.setSizePolicy(sizePolicy7)
         self.erasepartitionList.setMinimumSize(QSize(0, 280))
         self.erasepartitionList.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.erasepartitionList.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
@@ -606,8 +699,8 @@ class Ui_MainWindow(object):
 
         self.logBox = QPlainTextEdit(self.debugtab)
         self.logBox.setObjectName(u"logBox")
-        sizePolicy4.setHeightForWidth(self.logBox.sizePolicy().hasHeightForWidth())
-        self.logBox.setSizePolicy(sizePolicy4)
+        sizePolicy5.setHeightForWidth(self.logBox.sizePolicy().hasHeightForWidth())
+        self.logBox.setSizePolicy(sizePolicy5)
         self.logBox.setMinimumSize(QSize(700, 0))
         self.logBox.setStyleSheet(u"")
         self.logBox.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
@@ -693,15 +786,22 @@ class Ui_MainWindow(object):
         self.actionLock_device.setText(QCoreApplication.translate("MainWindow", u"Lock device", None))
         self.action_Quit.setText(QCoreApplication.translate("MainWindow", u"&Quit", None))
         self.logoPic.setText("")
-        self.copyrightInfo.setText(QCoreApplication.translate("MainWindow", u"<b>Made by:</b> Bjoern Kerler<br/><b>GUI by:</b> Geert-Jan Kreileman<br/><br/><b>Credits:</b><br/>kamakiri [xyzz]<br/>linecode exploit [chimera]<br/>Chaosmaster<br/>and all contributors</p>", None))
+        self.appTitleLabel.setText(QCoreApplication.translate("MainWindow", u"MTKClient", None))
+        self.appSubtitleLabel.setText(QCoreApplication.translate("MainWindow", u"MediaTek BootROM / Preloader utility for flashing, repair, and recovery workflows.", None))
+        self.brandSummaryLabel.setText(QCoreApplication.translate("MainWindow", u"Pick optional loaders if needed, then follow the quick-start steps until the device is ready.", None))
+        self.copyrightInfo.setText(QCoreApplication.translate("MainWindow", u"<b>Core:</b> Bjoern Kerler<br/><b>GUI:</b> Geert-Jan Kreileman<br/><b>Credits:</b> xyzz, chimera, Chaosmaster, and contributors.", None))
+        self.statusSectionLabel.setText(QCoreApplication.translate("MainWindow", u"Connection Status", None))
+        self.connectionModeLabel.setText(QCoreApplication.translate("MainWindow", u"Waiting For Device", None))
         self.phoneInfoTextbox.setText(QCoreApplication.translate("MainWindow", u"No phone detected.", None))
-        self.phoneDebugInfoTextbox.setText("")
-        self.consettings2btn.setText(QCoreApplication.translate("MainWindow", u"Preloader", None))
-        self.consettingsbtn.setText(QCoreApplication.translate("MainWindow", u"DA Loader", None))
-        self.iotcheck.setText(QCoreApplication.translate("MainWindow", u"IoT", None))
-        self.serialportbtn.setText(QCoreApplication.translate("MainWindow", u"Serial Port", None))
+        self.phoneDebugInfoTextbox.setText(QCoreApplication.translate("MainWindow", u"Power off the phone, then connect it with the right key combination for your device.", None))
         self.pic.setText("")
         self.spinner_pic.setText("")
+        self.setupSectionLabel.setText(QCoreApplication.translate("MainWindow", u"Connection Setup", None))
+        self.connectionConfigLabel.setText(QCoreApplication.translate("MainWindow", u"Automatic preloader and DA detection is enabled. Serial port selection is optional.", None))
+        self.consettings2btn.setText(QCoreApplication.translate("MainWindow", u"Preloader", None))
+        self.consettingsbtn.setText(QCoreApplication.translate("MainWindow", u"DA Loader", None))
+        self.serialportbtn.setText(QCoreApplication.translate("MainWindow", u"Serial Port", None))
+        self.iotcheck.setText(QCoreApplication.translate("MainWindow", u"Enable IoT mode", None))
         self.readselectallcheckbox.setText(QCoreApplication.translate("MainWindow", u"Select all partitions", None))
         self.readDumpGPTCheckbox.setText(QCoreApplication.translate("MainWindow", u"Dump GPT", None))
         self.readtitle.setText("")
@@ -730,23 +830,23 @@ class Ui_MainWindow(object):
         self.unlockbutton.setText(QCoreApplication.translate("MainWindow", u"Unlock bootloader", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), QCoreApplication.translate("MainWindow", u"Flash Tools", None))
         ___qtablewidgetitem = self.keytable.horizontalHeaderItem(0)
-        ___qtablewidgetitem.setText(QCoreApplication.translate("MainWindow", u"Type", None));
+        ___qtablewidgetitem.setText(QCoreApplication.translate("MainWindow", u"Type", None))
         ___qtablewidgetitem1 = self.keytable.horizontalHeaderItem(1)
-        ___qtablewidgetitem1.setText(QCoreApplication.translate("MainWindow", u"Value", None));
+        ___qtablewidgetitem1.setText(QCoreApplication.translate("MainWindow", u"Value", None))
         ___qtablewidgetitem2 = self.keytable.verticalHeaderItem(0)
-        ___qtablewidgetitem2.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None));
+        ___qtablewidgetitem2.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None))
         ___qtablewidgetitem3 = self.keytable.verticalHeaderItem(1)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None));
+        ___qtablewidgetitem3.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None))
         ___qtablewidgetitem4 = self.keytable.verticalHeaderItem(2)
-        ___qtablewidgetitem4.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None));
+        ___qtablewidgetitem4.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None))
         ___qtablewidgetitem5 = self.keytable.verticalHeaderItem(3)
-        ___qtablewidgetitem5.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None));
+        ___qtablewidgetitem5.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None))
         ___qtablewidgetitem6 = self.keytable.verticalHeaderItem(4)
-        ___qtablewidgetitem6.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None));
+        ___qtablewidgetitem6.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None))
         ___qtablewidgetitem7 = self.keytable.verticalHeaderItem(5)
-        ___qtablewidgetitem7.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None));
+        ___qtablewidgetitem7.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None))
         ___qtablewidgetitem8 = self.keytable.verticalHeaderItem(6)
-        ___qtablewidgetitem8.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None));
+        ___qtablewidgetitem8.setText(QCoreApplication.translate("MainWindow", u"Neue Zeile", None))
         self.keystatuslabel.setText(QCoreApplication.translate("MainWindow", u"Ready.", None))
         self.generatekeybtn.setText(QCoreApplication.translate("MainWindow", u"Generate Keys", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.keytab), QCoreApplication.translate("MainWindow", u"Keys", None))

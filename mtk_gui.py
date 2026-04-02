@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt, QVariantAnimation, Signal, QObject, QSize, QTrans
     Slot, QCoreApplication
 from PySide6.QtGui import QTextOption, QPixmap, QTransform, QIcon, QAction
 from PySide6.QtWidgets import QMainWindow, QApplication, QWidget, QCheckBox, QVBoxLayout, QHBoxLayout, QLineEdit, \
-    QPushButton, QDialog, QListWidgetItem, QListWidget
+    QPushButton, QDialog, QListWidgetItem, QListWidget, QPlainTextEdit
 
 from mtkclient.Library.mtk_class import Mtk
 from mtkclient.Library.DA.mtk_da_handler import DaHandler
@@ -145,6 +145,14 @@ class SerialPortDialog(QDialog):
         result = dialog.exec()
         return dialog.selected_port if result == QDialog.DialogCode.Accepted else ""
 
+
+class DebugLogDialog(QDialog):
+    closed = Signal()
+
+    def closeEvent(self, event):
+        self.closed.emit()
+        super().closeEvent(event)
+
 class DeviceHandler(QObject):
     sendToLogSignal = Signal(str)
     update_status_text = Signal(str)
@@ -247,6 +255,7 @@ class MainWindow(QMainWindow):
         self.ui.logBox.setWordWrapMode(QTextOption.NoWrap)
         self.ui.menuFile.setEnabled(False)
         self.ui.tabWidget.setHidden(True)
+        self.ui.bottomPanel.hide()
         # View menu — always accessible, not gated by device connection
         self.menuView = self.ui.menubar.addMenu("View")
         self.dark_mode_action = QAction("Dark Mode", self, checkable=True)
@@ -266,15 +275,34 @@ class MainWindow(QMainWindow):
         self.readflash = None
         self.daloader = ""
         self.preloader = ""
+        self.serialport = ""
+        self.last_status_text = ""
+        self.device_initialized = False
+        self.preconnect_debug_visible = False
+        self.shutting_down = False
+        self.preconnect_dialog_restore_pos = None
+        self.preconnect_dialog_shifted = False
+        self.preconnect_dialog_positioning = False
         self.write_preloader_to_file = False
+        self.initPreconnectDebugDialog()
+        self.updateConnectionSetupSummary()
+        self.setConnectionState(
+            "waiting",
+            self.tr("No phone detected."),
+            self.tr("Power off the phone, then connect it with the correct key combination for your device.")
+        )
+        self.setPreconnectDebugVisible(False)
 
     def openserialportdialog(self):
         port = SerialPortDialog.get_serial_port()
         if port != "":
+            self.serialport = port
             self.devhandler.da_handler.mtk.serialportname = port
+            self.updateConnectionSetupSummary()
 
     def selectIoT(self):
         self.devhandler.da_handler.mtk.config.iot = self.ui.iotcheck.isChecked()
+        self.updateConnectionSetupSummary()
 
     def selectDaLoader(self):
         fname = self.fdialog.open("MTKAllInOneDA.bin")
@@ -284,6 +312,7 @@ class MainWindow(QMainWindow):
                 self.devhandler.da_handler.mtk.config.loader = fname
                 self.devhandler.da_handler.mtk.daloader.daconfig.dasetup={}
                 self.devhandler.da_handler.mtk.daloader.daconfig.parse_da_loader(fname, self.devhandler.da_handler.mtk.daloader.daconfig.dasetup)
+                self.updateConnectionSetupSummary()
 
     def selectPreloader(self):
         fname = self.fdialog.open("preloader.bin")
@@ -293,15 +322,159 @@ class MainWindow(QMainWindow):
                 self.devhandler.da_handler.mtk.config.preloader_filename = fname
                 with open(fname, 'rb') as f:
                     self.devhandler.da_handler.mtk.config.preloader = f.read()
+                self.updateConnectionSetupSummary()
+
+    def setPreconnectDebugVisible(self, visible: bool):
+        self.preconnect_debug_visible = visible
+        self.ui.connectInfo.ui.showdebugbtn.setText(
+            self.tr("Hide Debug Log") if visible else self.tr("Show Debug Log")
+        )
+        if visible:
+            if self.preconnectLogDialog.isHidden():
+                self.preconnect_dialog_restore_pos = self.pos()
+                self.preconnect_dialog_shifted = False
+            self.positionPreconnectDebugDialog()
+            self.preconnectLogDialog.show()
+            self.preconnectLogDialog.raise_()
+        else:
+            self.preconnectLogDialog.hide()
+            self.restoreMainWindowAfterDebugDialog()
 
     def showDebugInfo(self):
-        self.ui.connectInfo.setHidden(True)
-        tw = self.ui.tabWidget
-        debug_idx = tw.indexOf(self.ui.debugtab)
-        for i in range(tw.count()):
-            tw.setTabVisible(i, i == debug_idx)
-        tw.setCurrentWidget(self.ui.debugtab)
-        tw.setHidden(False)
+        if self.device_initialized:
+            tw = self.ui.tabWidget
+            tw.tabBar().show()
+            debug_idx = tw.indexOf(self.ui.debugtab)
+            for i in range(tw.count()):
+                tw.setTabVisible(i, True)
+            tw.setCurrentIndex(debug_idx)
+            tw.setHidden(False)
+            return
+        self.setPreconnectDebugVisible(not self.preconnect_debug_visible)
+
+    def initPreconnectDebugDialog(self):
+        self.preconnectLogDialog = DebugLogDialog(self, Qt.WindowType.Tool)
+        self.preconnectLogDialog.setObjectName("preconnectDebugDialog")
+        self.preconnectLogDialog.setWindowTitle(self.tr("Debug Log"))
+        self.preconnectLogDialog.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, False)
+        self.preconnectLogDialog.setModal(False)
+        self.preconnectLogDialog.setMinimumSize(240, 320)
+        self.preconnectLogDialog.resize(340, 480)
+        layout = QVBoxLayout(self.preconnectLogDialog)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(0)
+        self.preconnectLogBox = QPlainTextEdit(self.preconnectLogDialog)
+        self.preconnectLogBox.setObjectName("preconnectLogBox")
+        self.preconnectLogBox.setReadOnly(True)
+        self.preconnectLogBox.setWordWrapMode(QTextOption.NoWrap)
+        self.preconnectLogBox.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
+        layout.addWidget(self.preconnectLogBox)
+        self.preconnectLogDialog.closed.connect(self.onPreconnectDebugDialogClosed)
+        self.preconnectLogDialog.hide()
+
+    def positionPreconnectDebugDialog(self):
+        if self.preconnect_dialog_positioning:
+            return
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is None:
+            return
+        self.preconnect_dialog_positioning = True
+        try:
+            available = screen.availableGeometry()
+            margin = 12
+            gap = 12
+            min_width = 220
+            pref_width = 320
+            max_width = 380
+
+            top_limit = available.y() + margin
+            left_limit = available.x() + margin
+            right_limit = available.x() + available.width() - margin
+            frame = self.frameGeometry()
+            main_width = frame.width()
+            main_height = frame.height()
+            main_x = frame.x()
+            main_y = max(top_limit, min(frame.y(), available.y() + available.height() - main_height - margin))
+
+            usable_height = max(320, min(available.height() - (margin * 2), main_height - 56))
+            max_dialog_width = min(max_width, max(min_width, available.width() // 3))
+            dialog_width = min(pref_width, max_dialog_width)
+
+            required_right_space = dialog_width + gap
+            available_main_x = right_limit - required_right_space - main_width
+            target_main_x = max(left_limit, available_main_x)
+
+            if target_main_x < main_x:
+                self.move(target_main_x, main_y)
+                self.preconnect_dialog_shifted = True
+                QApplication.processEvents()
+                frame = self.frameGeometry()
+                main_x = frame.x()
+                main_y = frame.y()
+
+            right_space = right_limit - (main_x + main_width + gap)
+            if right_space < min_width:
+                dialog_width = max(200, right_space)
+            else:
+                dialog_width = min(dialog_width, right_space)
+
+            dialog_width = max(200, min(dialog_width, max_dialog_width))
+            dialog_height = usable_height
+            dialog_x = min(main_x + main_width + gap, right_limit - dialog_width)
+            dialog_y = max(top_limit, min(main_y + 44, available.y() + available.height() - dialog_height - margin))
+
+            self.preconnectLogDialog.resize(dialog_width, dialog_height)
+            self.preconnectLogDialog.move(dialog_x, dialog_y)
+        finally:
+            self.preconnect_dialog_positioning = False
+
+    def onPreconnectDebugDialogClosed(self):
+        if self.shutting_down:
+            return
+        self.preconnect_debug_visible = False
+        self.restoreMainWindowAfterDebugDialog()
+        if not self.device_initialized:
+            self.ui.connectInfo.ui.showdebugbtn.setText(self.tr("Show Debug Log"))
+
+    def restoreMainWindowAfterDebugDialog(self):
+        if self.preconnect_dialog_shifted and self.preconnect_dialog_restore_pos is not None:
+            self.move(self.preconnect_dialog_restore_pos)
+        self.preconnect_dialog_restore_pos = None
+        self.preconnect_dialog_shifted = False
+
+    def setConnectionState(self, state, headline, detail=None):
+        styles = {
+            "waiting": ("Waiting For Device", "#153847", "#8fe2ff", "#24586c"),
+            "connecting": ("Reading Device Info", "#463610", "#ffd978", "#6d5310"),
+            "connected": ("Ready", "#123c33", "#84f1cb", "#1d6252"),
+            "error": ("Connection Failed", "#4a1f28", "#ffb1bf", "#7f3140"),
+        }
+        text, background, foreground, border = styles[state]
+        self.ui.connectionModeLabel.setText(self.tr(text))
+        self.ui.connectionModeLabel.setStyleSheet(
+            "background-color:{bg}; color:{fg}; border:1px solid {border}; "
+            "border-radius:14px; padding:4px 12px;".format(
+                bg=background,
+                fg=foreground,
+                border=border,
+            )
+        )
+        self.ui.phoneInfoTextbox.setText(headline)
+        if detail is not None:
+            self.ui.phoneDebugInfoTextbox.setText(detail)
+
+    def updateConnectionSetupSummary(self):
+        preloader = os.path.basename(self.preloader) if self.preloader else self.tr("Auto")
+        daloader = os.path.basename(self.daloader) if self.daloader else self.tr("Auto")
+        serial_port = self.serialport if self.serialport else self.tr("Auto")
+        summary = [
+            f"{self.tr('Preloader')}: {preloader}",
+            f"{self.tr('DA Loader')}: {daloader}",
+            f"{self.tr('Serial Port')}: {serial_port}",
+        ]
+        if self.ui.iotcheck.isChecked():
+            summary.append(self.tr("IoT mode enabled"))
+        self.ui.connectionConfigLabel.setText(" | ".join(summary))
 
     @Slot()
     def updateState(self):
@@ -430,6 +603,7 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def update_status_text(self, text):
+        self.last_status_text = text
         self.ui.phoneDebugInfoTextbox.setText(text)
 
     @Slot()
@@ -564,6 +738,8 @@ class MainWindow(QMainWindow):
     def sendToLog(self, info):
         self.ui.logBox.appendPlainText(time.strftime("[%H:%M:%S", time.localtime()) + "]: " + info)
         self.ui.logBox.verticalScrollBar().setValue(self.ui.logBox.verticalScrollBar().maximum())
+        self.preconnectLogBox.appendPlainText(time.strftime("[%H:%M:%S", time.localtime()) + "]: " + info)
+        self.preconnectLogBox.verticalScrollBar().setValue(self.preconnectLogBox.verticalScrollBar().maximum())
 
     def sendToProgress(self, progress):
         return
@@ -571,70 +747,134 @@ class MainWindow(QMainWindow):
     @Slot()
     def updateGui(self, phone_info):
         with lock:
+            self.phoneInfo = phone_info.copy()
             phone_info['chipset'] = phone_info['chipset'].replace("()", "")
-            if phone_info['cdcInit'] and phone_info['bootMode'] == "":
-                self.ui.phoneInfoTextbox.setText(
-                    QCoreApplication.translate("main", "Phone detected:\nReading model info..."))
-            else:
-                self.ui.phoneInfoTextbox.setText(QCoreApplication.translate("main",
-                                                                            "Phone detected:\n" + phone_info[
-                                                                                'chipset'] + "\n" + phone_info[
-                                                                                'bootMode']))
             if phone_info['daInit']:
                 self.ui.menuFile.setEnabled(True)
-                self.pixmap = QPixmap(path.get_images_path("phone_connected.png"))
-                self.ui.phoneDebugInfoTextbox.setText("")
-                self.ui.pic.setPixmap(self.pixmap)
+                self.setPreconnectDebugVisible(False)
+                self.ui.bottomPanel.show()
+                info_lines = [QCoreApplication.translate("main", "Device ready")]
+                if phone_info['chipset']:
+                    info_lines.append(phone_info['chipset'])
+                if phone_info['bootMode']:
+                    info_lines.append(phone_info['bootMode'])
+                self.setConnectionState(
+                    "connected",
+                    "\n".join(info_lines),
+                    QCoreApplication.translate("main", "DA initialized. Flash tools are ready below.")
+                )
+                self.ui.pic.setPixmap(self.device_connected_pixmap)
                 self.spinnerAnim.stop()
                 self.ui.spinner_pic.setHidden(True)
                 self.ui.connectInfo.setHidden(True)
                 self.ui.splitter.collapse_top()
                 self.ui.partProgress.setHidden(False)
                 self.ui.fullProgress.setHidden(False)
-                self.initread()
-                self.initkeys()
-                self.initunlock()
-                self.initerase()
-                self.initwrite()
-                self.getpartitions()
-                tw = self.ui.tabWidget
-                for i in range(tw.count()):
-                    tw.setTabVisible(i, True)
-                tw.setCurrentIndex(0)
-                tw.update()
-                tw.setHidden(False)
+                if not self.device_initialized:
+                    self.initread()
+                    self.initkeys()
+                    self.initunlock()
+                    self.initerase()
+                    self.initwrite()
+                    self.getpartitions()
+                    tw = self.ui.tabWidget
+                    tw.tabBar().show()
+                    for i in range(tw.count()):
+                        tw.setTabVisible(i, True)
+                    tw.setCurrentIndex(0)
+                    tw.update()
+                    tw.setHidden(False)
+                    self.device_initialized = True
             else:
-                if 'cantConnect' in phone_info:
-                    self.ui.phoneInfoTextbox.setText(
-                        QCoreApplication.translate("main", "Error initialising. Did you install the drivers?"))
-                self.spinnerAnim.start()
-                self.ui.spinner_pic.setHidden(False)
+                self.ui.connectInfo.setHidden(False)
+                if phone_info.get('cantConnect'):
+                    self.setConnectionState(
+                        "error",
+                        QCoreApplication.translate("main", "Connection failed"),
+                        QCoreApplication.translate(
+                            "main",
+                            "Initialization did not complete. Check the cable, drivers, or connection mode and try again."
+                        )
+                    )
+                    self.ui.pic.setPixmap(self.device_error_pixmap)
+                    self.spinnerAnim.stop()
+                    self.ui.spinner_pic.setHidden(True)
+                elif phone_info.get('cdcInit'):
+                    info_lines = [QCoreApplication.translate("main", "Device detected")]
+                    if phone_info['chipset']:
+                        info_lines.append(phone_info['chipset'])
+                    else:
+                        info_lines.append(QCoreApplication.translate("main", "Reading model info..."))
+                    if phone_info['bootMode']:
+                        info_lines.append(phone_info['bootMode'])
+                    self.setConnectionState(
+                        "connecting",
+                        "\n".join(info_lines),
+                        self.last_status_text or QCoreApplication.translate(
+                            "main", "Establishing handshake and configuring the download agent."
+                        )
+                    )
+                    self.ui.pic.setPixmap(self.device_loading_pixmap)
+                    self.spinnerAnim.start()
+                    self.ui.spinner_pic.setHidden(False)
+                else:
+                    self.setConnectionState(
+                        "waiting",
+                        QCoreApplication.translate("main", "No phone detected."),
+                        self.last_status_text or QCoreApplication.translate(
+                            "main",
+                            "Power off the phone, then connect it with the correct key combination for BootROM or Preloader mode."
+                        )
+                    )
+                    self.ui.pic.setPixmap(self.device_not_found_pixmap)
+                    self.spinnerAnim.start()
+                    self.ui.spinner_pic.setHidden(False)
+
+    def moveEvent(self, event):
+        super().moveEvent(event)
+        if self.preconnect_debug_visible and self.preconnectLogDialog.isVisible():
+            self.positionPreconnectDebugDialog()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.preconnect_debug_visible and self.preconnectLogDialog.isVisible():
+            self.positionPreconnectDebugDialog()
+
+    def closeEvent(self, event):
+        self.shutting_down = True
+        if hasattr(self, "preconnectLogDialog"):
+            self.preconnectLogDialog.blockSignals(True)
+            self.preconnectLogDialog.hide()
+        super().closeEvent(event)
 
     def spinnerAnimRot(self, angle):
-        # trans = QTransform()
-        # dimension = self.pixmap.width() / math.sqrt(2)
-        new_pixmap = self.pixmap.transformed(QTransform().rotate(angle), Qt.SmoothTransformation)
-        xoffset = (new_pixmap.width() - self.pixmap.width()) // 2
-        yoffset = (new_pixmap.height() - self.pixmap.height()) // 2
-        rotated = new_pixmap.copy(xoffset, yoffset, self.pixmap.width(), self.pixmap.height())
+        new_pixmap = self.spinner_base_pixmap.transformed(QTransform().rotate(angle), Qt.SmoothTransformation)
+        xoffset = (new_pixmap.width() - self.spinner_base_pixmap.width()) // 2
+        yoffset = (new_pixmap.height() - self.spinner_base_pixmap.height()) // 2
+        rotated = new_pixmap.copy(
+            xoffset,
+            yoffset,
+            self.spinner_base_pixmap.width(),
+            self.spinner_base_pixmap.height()
+        )
         self.ui.spinner_pic.setPixmap(rotated)
 
     def initpixmap(self):
-        # phone spinner
-        self.pixmap = QPixmap(path.get_images_path("phone_loading.png")).scaled(64, 64, Qt.KeepAspectRatio,
-                                                                                Qt.SmoothTransformation)
-        self.pixmap.setDevicePixelRatio(2)
-        self.ui.spinner_pic.setPixmap(self.pixmap)
+        self.spinner_base_pixmap = QPixmap(path.get_images_path("phone_loading.png")).scaled(
+            56, 56, Qt.KeepAspectRatio, Qt.SmoothTransformation
+        )
+        self.spinner_base_pixmap.setDevicePixelRatio(2)
+        self.ui.spinner_pic.setPixmap(self.spinner_base_pixmap)
         self.ui.spinner_pic.show()
 
-        nfpixmap = QPixmap(path.get_images_path("phone_notfound.png"))
-        self.ui.pic.setPixmap(nfpixmap)
+        self.device_not_found_pixmap = QPixmap(path.get_images_path("phone_notfound.png"))
+        self.device_loading_pixmap = QPixmap(path.get_images_path("phone_loading.png"))
+        self.device_connected_pixmap = QPixmap(path.get_images_path("phone_connected.png"))
+        self.device_error_pixmap = QPixmap(path.get_images_path("phone_error.png"))
+        self.ui.pic.setPixmap(self.device_not_found_pixmap)
 
         logo = QPixmap(path.get_images_path("logo_256.png"))
         self.ui.logoPic.setPixmap(logo)
-
-        init_steps = QPixmap(path.get_images_path("initsteps.png"))
-        self.ui.connectInfo.ui.initStepsImage.setPixmap(init_steps)
 
         self.spinnerAnim = QVariantAnimation()
         self.spinnerAnim.setDuration(3000)
