@@ -42,9 +42,12 @@
 ## 使用方法
 [使用方法](README-USAGE.zh-CN.md)
 
+## 补充导读
+[项目导读与 macOS 运行指南](PROJECT-GUIDE.zh-CN.md)
+
 ### 我遇到了个问题 ....... 请发送日志和完整的控制台详细信息！
 
-- 使用 --debugmode 选项运行 mtk 工具。日志将写入 log.txt
+- 使用 `--debugmode` 选项运行 `mtk` 工具。当前代码会把日志写入 `logs/log.txt`
 
 ## 配置 / 信息
 
